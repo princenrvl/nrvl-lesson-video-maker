@@ -28,6 +28,7 @@ import webview  # noqa: E402
 from AppKit import NSAppearance, NSApplication  # noqa: E402
 
 import models  # noqa: E402
+import updates  # noqa: E402
 from models import Problem  # noqa: E402
 
 VOICES = json.loads((ROOT / "voices/voices.json").read_text())
@@ -91,6 +92,8 @@ class Api:
         self._progress = None  # file the running scene writes its narration line number to
         self._my_words = ""
         self._stopped = False
+        self._update = None
+        self._update_progress = ""
 
     def start(self):
         return {"version": VERSION, "voices": VOICES, "services": list(models.ONLINE)}
@@ -102,6 +105,22 @@ class Api:
     def get_key(self, service):
         """Open the page where the user can make a free key."""
         webbrowser.open(models.ONLINE[service][1])
+
+    def find_update(self):
+        runtime = ROOT / "RUNTIME"  # written by build.sh
+        self._update = updates.find(VERSION, runtime.read_text().strip() if runtime.exists() else "")
+        return self._update and {key: self._update[key] for key in ("version", "size", "notes")}
+
+    def update_progress(self):
+        return self._update_progress
+
+    def install_update(self):
+        """Swap in the new version, then quit. The new version opens by itself."""
+        app = ROOT.parents[2]
+        work = updates.install(self._update, app, lambda text: setattr(self, "_update_progress", text))
+        updates.restart(app, work)
+        models.stop()
+        os._exit(0)
 
     def stop(self):
         self._stopped = True

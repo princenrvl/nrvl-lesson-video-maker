@@ -4,6 +4,12 @@ AN NRVL Product. Created by NRVL in NRVL Labs.
 
 Type a topic and get a short ManimGL video, narrated from start to finish. Voice and rendering run on this Mac. Only the script request goes out, to the AI model you choose.
 
+![A finished lesson video in the app](docs/video.jpg)
+
+The script stays editable before you render:
+
+![The script editor](docs/script.jpg)
+
 ## Install
 
 1. Download the DMG from [Releases](https://github.com/princenrvl/nrvl-lesson-video-maker/releases/latest) (1.9 GB) and open it. Opening takes about a minute.
@@ -12,6 +18,14 @@ Type a topic and get a short ManimGL video, narrated from start to finish. Voice
 It needs a Mac with Apple silicon and macOS 15 or later. Python, ManimGL, LaTeX, FFmpeg and the voice model are inside.
 
 The app is not signed with an Apple Developer ID. macOS blocks it the first time: go to System Settings, Privacy & Security, and click Open Anyway.
+
+## Update
+
+When a new version is out, an **Update** button appears at the top of the window. It shows what is new. Click **Update** and the app downloads the new version, checks it, and opens again by itself. Most updates are a few MB, not the full 1.9 GB.
+
+![The update box with the changes](docs/update.jpg)
+
+The app looks for a new version on GitHub when it opens and every 6 hours.
 
 ## Use
 
@@ -58,6 +72,8 @@ Needs uv, TeX Live and Xcode's command line tools on this Mac.
 ```bash
 ./build.sh
 ```
+
+The build also makes a small `-update-` zip. Add both files to the GitHub release, with the changes under a `## What's new` heading: the app shows that part to users.
 
 `VERSION` started at 0.1.0. Each build adds 0.0.1 if a DMG with the current version already exists. The slow parts are kept in `build/`.
 

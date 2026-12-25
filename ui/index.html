@@ -9,6 +9,7 @@
 <header>
   <img src="icon.png" alt="">
   <h1>Lesson Video Maker <small class="version"></small></h1>
+  <button class="action" id="update-open" hidden></button>
   <button class="plain" id="about-open">About</button>
 </header>
 
@@ -119,9 +120,21 @@
   <h2>Lesson Video Maker</h2>
   <p class="brand">AN NRVL Product</p>
   <p>Created by NRVL in NRVL Labs.</p>
+  <p><a href="https://github.com/princenrvl/nrvl-lesson-video-maker" target="_blank">github.com/princenrvl/nrvl-lesson-video-maker</a></p>
   <p class="small">Version <span class="version"></span>. Animation by ManimGL. Voices by the OmniVoice model, whose licence allows non-commercial use only.</p>
   <p class="small">Built with Higgs Materials licensed from Boson AI USA, Inc., Copyright Boson AI USA, Inc., All Rights Reserved and Meta Llama 3 licensed under the Meta Llama 3 Community License, Copyright Meta Platforms, Inc., All Right Reserved.</p>
-  <form method="dialog"><button class="action">Close</button></form>
+  <form method="dialog"><button class="action" autofocus>Close</button></form>
+</dialog>
+
+<dialog id="update">
+  <h2 id="update-title"></h2>
+  <div id="update-notes" tabindex="0"></div>
+  <p class="small" id="update-about"></p>
+  <p id="update-status" role="status"></p>
+  <div class="ends">
+    <button id="update-later">Later</button>
+    <button class="action" id="update-now" autofocus>Update</button>
+  </div>
 </dialog>
 
 <dialog id="my-voice">

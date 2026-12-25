@@ -1,5 +1,4 @@
 .DS_Store
-.claude/
 __pycache__/
 *.log
 # Made by build.sh

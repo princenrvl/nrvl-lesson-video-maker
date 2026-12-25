@@ -34,7 +34,7 @@ sed "s/VERSION/$version/" assets/Info.plist > "$app/Info.plist"
 clang -O2 -arch arm64 -mmacosx-version-min=15.0 launcher.c -o "$app/MacOS/$name"
 /usr/libexec/PlistBuddy -c "Set :CFBundleExecutable $name" "$app/Info.plist"
 cp -R assets/icon.icns assets/NOTICE.txt assets/licences "$app/Resources/"
-cp -R app.py models.py scene_template.py voice.py VERSION ui voices "$app/Resources/app/"
+cp -R app.py updates.py models.py scene_template.py voice.py VERSION ui voices "$app/Resources/app/"
 cp -Rc build/python build/tex build/model "$app/Resources/"
 cp $packages/imageio_ffmpeg/binaries/ffmpeg-* "$app/Resources/bin/ffmpeg"
 
@@ -61,8 +61,15 @@ codesign --force -s - "$p/lib/libpython3.12.dylib"
 if grep -rqa "$HOME" "dist/$name.app"; then echo "This Mac's home folder is still in the app." >&2; exit 1; fi
 chmod -R u+w,go+rX "dist/$name.app"
 xattr -cr "dist/$name.app"
+# The app can update from the small zip when these folders have the same fingerprint. See updates.py.
+runtime=$(cd "$app/Resources" && find python tex model bin -type f -print0 | LC_ALL=C sort -z \
+  | xargs -0 shasum -a 256 | shasum -a 256 | cut -c1-12)
+echo $runtime > "$app/Resources/app/RUNTIME"
 codesign --force -s - "dist/$name.app"
 codesign --verify --strict "dist/$name.app"
+
+update="$PWD/dist/Lesson-Video-Maker-$version-update-$runtime.zip"
+(cd "dist/$name.app" && zip -qrX "$update" Contents -x "Contents/Resources/"{python,tex,model,bin}"/*")
 
 rm -rf build/dmg && mkdir -p build/dmg
 cp -Rc "dist/$name.app" build/dmg/
@@ -72,4 +79,4 @@ hdiutil create -quiet -ov -volname "$name" -srcfolder build/dmg -format ULFO bui
 hdiutil convert -quiet build/fast.dmg -format ULMO -o "dist/$name $version.dmg"
 rm -f build/fast.dmg
 rm -rf build/dmg
-du -sh "dist/$name.app" "dist/$name $version.dmg"
+du -sh "$update" "dist/$name.app" "dist/$name $version.dmg"

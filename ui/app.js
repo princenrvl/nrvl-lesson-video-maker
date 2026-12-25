@@ -195,6 +195,45 @@ const renderVideo = () => {
   });
 };
 
+// ---------- Updates ----------
+
+async function findUpdate() {
+  let update;
+  try { update = await api.find_update(); } catch { return; }  // offline: look again later
+  if (!update || $("update").open) return;
+  $("update-open").textContent = `Update to ${update.version}`;
+  $("update-open").hidden = false;
+  $("update-title").textContent = `What is new in ${update.version}`;
+  $("update-notes").replaceChildren(...update.notes.flatMap(({ version, changes }) => {
+    const title = document.createElement("h3"), text = document.createElement("p");
+    title.textContent = version;
+    text.textContent = changes.replace(/^[-*] /gm, "• ").replace(/\*\*|`/g, "");
+    return update.notes.length > 1 ? [title, text] : [text];
+  }));
+  $("update-about").textContent = `Download: ${update.size < 1e9 ? Math.ceil(update.size / 1e6) + " MB" : (update.size / 1e9).toFixed(1) + " GB"}. `
+    + "The app closes and opens again by itself. Your videos stay, but the topic and script on screen are cleared.";
+}
+
+async function installUpdate() {
+  const say = (text, problem = false) => {
+    $("update-status").textContent = text;
+    $("update-status").classList.toggle("problem", problem);
+  };
+  if (document.body.classList.contains("busy")) return say("Wait for the current job to finish, or stop it first.", true);
+  $("update-now").disabled = $("update-later").disabled = true;
+  say("Starting the download");
+  const timer = setInterval(async () => {
+    const text = await api.update_progress();
+    if (text && $("update-now").disabled) say(text);
+  }, 500);
+  try { await api.install_update(); }  // only returns if it fails
+  catch (error) {
+    $("update-now").disabled = $("update-later").disabled = false;
+    say(error.message, true);
+  }
+  clearInterval(timer);
+}
+
 // ---------- Start ----------
 
 $("length").oninput = () => $("length-text").textContent = `${$("length").value} seconds`;
@@ -209,6 +248,10 @@ $("script").oninput = refresh;
 $("tab-video").onclick = () => show("video");
 $("tab-script").onclick = () => show("script");
 $("about-open").onclick = () => $("about").showModal();
+$("update-open").onclick = () => $("update").showModal();
+$("update-later").onclick = () => $("update").close();
+$("update-now").onclick = installUpdate;
+$("update").oncancel = event => { if ($("update-now").disabled) event.preventDefault(); };
 $("voice").onchange = showVoice;
 $("voice-button").onclick = () => {
   if ($("voice").value === MINE) return $("my-voice").showModal();
@@ -239,6 +282,8 @@ window.addEventListener("pywebviewready", async () => {
   $("voice").append(new Option(`${MINE}. Record or choose a file`, MINE));
   lastVoice = $("voice").value;
   showModels();
+  findUpdate();
+  setInterval(findUpdate, 6 * 60 * 60 * 1000);
 });
 showShape();
 refresh();

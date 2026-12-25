@@ -13,6 +13,7 @@ from unittest import mock
 
 import models
 import scene_template as st
+import updates
 
 GOOD = '''
 axes = Axes((-3, 3), (0, 9))
@@ -138,6 +139,22 @@ def test_stop():
     assert time.time() - began < 5
 
 
+def test_find_update():
+    def release(tag, body="", assets=("a.dmg", "a-update-abc.zip"), **state):
+        return {"tag_name": tag, "body": body, "draft": False, "prerelease": False, "assets": [
+            {"name": n, "size": 1, "digest": "sha256:x", "browser_download_url": n} for n in assets], **state}
+    releases = [release("v0.1.9", "Old text"), release("v0.1.10", "Hi\n## What's new\n- One\n\n## Install\nx"),
+                release("v0.1.8"), release("v0.2.0", draft=True), release("v0.3.0", prerelease=True)]
+    with mock.patch.object(updates, "fetch", lambda *a, **k: releases):
+        found = updates.find("0.1.8", "abc")
+        assert (found["version"], found["url"]) == ("0.1.10", "a-update-abc.zip")
+        assert found["notes"] == [{"version": "0.1.10", "changes": "- One"}, {"version": "0.1.9", "changes": "Old text"}]
+        assert updates.find("0.1.8", "other")["url"] == "a.dmg"  # other runtime: full download
+        assert updates.find("0.1.10", "abc") is None
+        releases[1]["assets"] = []
+        assert updates.find("0.1.8", "abc") is None  # still uploading
+
+
 def test_page_names():
     # pywebview runs `var keys` and `var value` in the page. The same name there silently loses every reply.
     page = Path(__file__).with_name("ui") / "app.js"
@@ -149,5 +166,6 @@ if __name__ == "__main__":
     test_audio_cache()
     test_models()
     test_stop()
+    test_find_update()
     test_page_names()
     print("OK")
