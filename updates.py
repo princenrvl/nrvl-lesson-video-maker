@@ -4,10 +4,13 @@ A release has the full DMG and a small zip. The zip leaves out the RUNTIME folde
 is named after their fingerprint: an app with the same fingerprint can reuse its own copies.
 """
 import hashlib
+import http.client
 import os
 import re
 import shutil
+import socket
 import subprocess
+import time
 import urllib.request
 from pathlib import Path
 
@@ -46,17 +49,57 @@ def find(version, runtime):
                       for r in newer]}
 
 
+class AnyServer(http.client.HTTPSConnection):
+    """GitHub's files are on several servers. If one cannot be reached, try the next."""
+
+    def connect(self):
+        problem = OSError("no server found")
+        for *_, address in socket.getaddrinfo(self.host, self.port, type=socket.SOCK_STREAM):
+            try:
+                plain = socket.create_connection(address[:2], min(self.timeout, 15))
+                plain.settimeout(self.timeout)
+                self.sock = self._context.wrap_socket(plain, server_hostname=self.host)
+                return
+            except OSError as error:
+                problem = error
+        raise problem
+
+
+class AnyServerHandler(urllib.request.HTTPSHandler):
+    def https_open(self, request):
+        return self.do_open(AnyServer, request, context=self._context)
+
+
 def download(update, target, progress):
-    request = urllib.request.Request(update["url"], headers={"User-Agent": "LessonVideoMaker"})
-    checksum, done = hashlib.sha256(), 0
-    with urllib.request.urlopen(request, timeout=60) as source, open(target, "wb") as file:
-        while block := source.read(1 << 20):
-            file.write(block)
-            checksum.update(block)
-            done += len(block)
-            progress(f"Downloading {done * 100 // update['size']}%")
-    if checksum.hexdigest() != update["sha256"]:
-        raise Problem("The download was damaged. Try again.")
+    """Fetch the file, continuing where it stopped when the connection drops."""
+    web = urllib.request.build_opener(AnyServerHandler)
+    done, failures = 0, 0
+    with open(target, "w+b") as file:
+        while done < update["size"]:
+            request = urllib.request.Request(update["url"], headers={
+                "User-Agent": "LessonVideoMaker", "Range": f"bytes={done}-"})
+            started = done
+            try:
+                with web.open(request, timeout=60) as source:
+                    if source.status != 206:  # the server sends the whole file again
+                        done = started = 0
+                    file.seek(done)
+                    while block := source.read(1 << 16):
+                        file.write(block)
+                        done += len(block)
+                        progress(f"Downloading {done * 100 // update['size']}%")
+                problem = OSError("the connection closed early")
+            except (OSError, http.client.HTTPException) as error:
+                problem = error
+            if done < update["size"]:
+                failures = 1 if done > started else failures + 1
+                if failures > 5:
+                    raise Problem("GitHub could not be reached. Check your connection and try again. "
+                                  f"({problem})")
+                time.sleep(failures)
+        file.seek(0)
+        if hashlib.file_digest(file, "sha256").hexdigest() != update["sha256"]:
+            raise Problem("The download was damaged. Try again.")
 
 
 def install(update, app, progress):

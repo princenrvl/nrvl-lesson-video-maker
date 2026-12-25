@@ -2,6 +2,7 @@
 
 Run with the built Python:  build/python/bin/python3.12 test_app.py
 """
+import hashlib
 import json
 import re
 import tempfile
@@ -155,6 +156,38 @@ def test_find_update():
         assert updates.find("0.1.8", "abc") is None  # still uploading
 
 
+def test_download_resumes():
+    data, asked = bytes(range(256)) * 2000, []
+
+    class Handler(BaseHTTPRequestHandler):
+        def log_message(self, *args):
+            pass
+
+        def do_GET(self):
+            start = int(self.headers["Range"][6:-1])
+            asked.append(start)
+            self.send_response(206)
+            self.send_header("Content-Length", str(len(data) - start))
+            self.end_headers()
+            self.wfile.write(data[start:start + 200_000])  # then drops the connection
+
+    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    update = {"url": f"http://127.0.0.1:{server.server_port}/", "size": len(data),
+              "sha256": hashlib.sha256(data).hexdigest()}
+    with tempfile.TemporaryDirectory() as folder, mock.patch.object(time, "sleep"):
+        target = Path(folder, "file")
+        updates.download(update, target, lambda text: None)
+        assert target.read_bytes() == data and asked == [0, 200_000, 400_000]
+        try:
+            updates.download({**update, "sha256": "0"}, target, lambda text: None)
+        except models.Problem:
+            pass
+        else:
+            raise AssertionError("accepted a damaged download")
+    server.shutdown()
+
+
 def test_page_names():
     # pywebview runs `var keys` and `var value` in the page. The same name there silently loses every reply.
     page = Path(__file__).with_name("ui") / "app.js"
@@ -167,5 +200,6 @@ if __name__ == "__main__":
     test_models()
     test_stop()
     test_find_update()
+    test_download_resumes()
     test_page_names()
     print("OK")
