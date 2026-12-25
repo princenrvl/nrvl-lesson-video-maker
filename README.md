@@ -1,8 +1,24 @@
-# Lesson Video Maker
+<p align="center">
+  <img src="ui/icon.png" width="128" alt="Lesson Video Maker icon">
+</p>
 
-AN NRVL Product. Created by NRVL in NRVL Labs.
+<h1 align="center">Lesson Video Maker</h1>
 
-Type a topic and get a short ManimGL video, narrated from start to finish. Voice and rendering run on this Mac. Only the script request goes out, to the AI model you choose.
+<p align="center">
+  <b>Type a topic and get a short maths animation, narrated from start to finish.</b><br>
+  A Mac app built on ManimGL. AN NRVL Product, created by NRVL in NRVL Labs.
+</p>
+
+<p align="center">
+  <a href="https://github.com/princenrvl/nrvl-lesson-video-maker/releases/latest"><img alt="Download" src="https://img.shields.io/github/v/release/princenrvl/nrvl-lesson-video-maker?label=download&color=33c7b8"></a>
+  <img alt="macOS 15+" src="https://img.shields.io/badge/macOS-15%2B-111111">
+  <img alt="Apple silicon only" src="https://img.shields.io/badge/Apple%20silicon-only-111111">
+  <img alt="Videos from 720p to 4K" src="https://img.shields.io/badge/video-720p%20to%204K-111111">
+  <a href="LICENSE"><img alt="Code under the MIT License" src="https://img.shields.io/badge/code%20license-MIT-33c7b8"></a>
+  <a href="assets/NOTICE.txt"><img alt="Voice model for non-commercial use" src="https://img.shields.io/badge/voice%20model-non--commercial-111111"></a>
+</p>
+
+Voice and rendering run on this Mac. Only the script request goes out, to the AI model you choose.
 
 ![A finished lesson video in the app](docs/video.jpg)
 
