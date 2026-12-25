@@ -6,12 +6,12 @@ Type a topic and get a short ManimGL video, narrated from start to finish. Voice
 
 ## Install
 
-1. Build the app (see [Build](#build)), then open `dist/Lesson Video Maker <version>.dmg`.
+1. Download the DMG from [Releases](https://github.com/princenrvl/nrvl-lesson-video-maker/releases/latest) (1.9 GB) and open it. Opening takes about a minute.
 2. Drag the app into Applications, then open it.
 
 It needs a Mac with Apple silicon and macOS 15 or later. Python, ManimGL, LaTeX, FFmpeg and the voice model are inside.
 
-The app is not signed with an Apple Developer ID. On another Mac, macOS blocks it the first time: go to System Settings, Privacy & Security, and click Open Anyway.
+The app is not signed with an Apple Developer ID. macOS blocks it the first time: go to System Settings, Privacy & Security, and click Open Anyway.
 
 ## Use
 

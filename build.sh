@@ -33,7 +33,7 @@ mkdir -p "$app/MacOS" "$app/Resources/app" "$app/Resources/bin"
 sed "s/VERSION/$version/" assets/Info.plist > "$app/Info.plist"
 clang -O2 -arch arm64 -mmacosx-version-min=15.0 launcher.c -o "$app/MacOS/$name"
 /usr/libexec/PlistBuddy -c "Set :CFBundleExecutable $name" "$app/Info.plist"
-cp assets/icon.icns assets/NOTICE.txt "$app/Resources/"
+cp -R assets/icon.icns assets/NOTICE.txt assets/licences "$app/Resources/"
 cp -R app.py models.py scene_template.py voice.py VERSION ui voices "$app/Resources/app/"
 cp -Rc build/python build/tex build/model "$app/Resources/"
 cp $packages/imageio_ffmpeg/binaries/ffmpeg-* "$app/Resources/bin/ffmpeg"
@@ -54,6 +54,11 @@ done
 mktexlsr $t/texmf-dist >/dev/null 2>&1
 
 find "$app/Resources" -name __pycache__ -type d -prune -exec rm -rf {} +
+# uv writes this Mac's home folder into Python's build settings and library name.
+sed -i '' "s|$HOME|/Users/builder|g" "$p/lib/python3.12/_sysconfigdata__darwin_darwin.py"
+install_name_tool -id @rpath/libpython3.12.dylib "$p/lib/libpython3.12.dylib" 2>/dev/null
+codesign --force -s - "$p/lib/libpython3.12.dylib"
+if grep -rqa "$HOME" "dist/$name.app"; then echo "This Mac's home folder is still in the app." >&2; exit 1; fi
 chmod -R u+w,go+rX "dist/$name.app"
 xattr -cr "dist/$name.app"
 codesign --force -s - "dist/$name.app"

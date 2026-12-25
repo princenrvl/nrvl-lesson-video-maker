@@ -1,15 +1,15 @@
 Lesson Video Maker. AN NRVL Product. Created by NRVL in NRVL Labs.
 
 This app includes work by others:
-- OmniVoice model weights, k2-fsa: CC-BY-NC. Non-commercial use only. The weights were converted to half precision.
+- OmniVoice model weights, k2-fsa: CC-BY-NC (https://creativecommons.org/licenses/by-nc/4.0/). Non-commercial use only. From https://huggingface.co/k2-fsa/OmniVoice. The weights were converted to half precision.
 - OmniVoice code, k2-fsa: Apache 2.0.
 - Higgs Audio 2 tokenizer, Boson AI: see model/audio_tokenizer/LICENSE.
   Built with Higgs Materials licensed from Boson AI USA, Inc., Copyright Boson AI USA, Inc., All Rights Reserved and Meta Llama 3 licensed under the Meta Llama 3 Community License, Copyright Meta Platforms, Inc., All Right Reserved.
   Meta Llama 3 is licensed under the Meta Llama 3 Community License, Copyright © Meta Platforms, Inc. All Rights Reserved.
   Boson Higgs Audio 2 is licensed under the Boson Community License, Copyright © Boson AI USA, Inc. All Rights Reserved.
-  Meta Llama 3 agreement: https://llama.meta.com/llama3/license
+  Meta Llama 3 agreement: see licences/Llama-3.txt.
 - Voice samples The Mate, The Storyteller and The Neighbor: computer-designed voices, not real people.
 - ManimGL, Grant Sanderson: MIT.
-- FFmpeg with x264: GPL. Source: https://ffmpeg.org and https://www.videolan.org/developers/x264.html
+- FFmpeg 7.1 with x264 and x265: GPL, see licences/GPL-3.txt. Source: https://ffmpeg.org/releases/ffmpeg-7.1.tar.xz, https://code.videolan.org/videolan/x264 and https://bitbucket.org/multicoreware/x265_git
 - TeX Live packages: free licences, listed at https://tug.org/texlive/copying.html
 - Python, PyTorch, Transformers and other packages: licences are in their folders under python/lib.
