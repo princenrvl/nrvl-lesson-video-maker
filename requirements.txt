@@ -1,0 +1,5 @@
+manimgl==1.7.2
+omnivoice==0.2.1
+pywebview==6.2.1
+imageio-ffmpeg==0.6.0
+setuptools<81

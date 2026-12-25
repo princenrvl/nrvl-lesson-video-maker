@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lesson Video Maker</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <img src="icon.png" alt="">
+  <h1>Lesson Video Maker <small class="version"></small></h1>
+  <button class="plain" id="about-open">About</button>
+</header>
+
+<main>
+  <form id="controls" onsubmit="return false">
+    <label class="field topic">Topic
+      <textarea id="topic" placeholder="Explain gradient descent"></textarea>
+    </label>
+
+    <label class="field">
+      <span class="split">Length <output id="length-text">60 seconds</output></span>
+      <input type="range" id="length" min="20" max="180" step="10" value="60">
+    </label>
+
+    <div class="pair">
+      <fieldset class="field">
+        <legend>Shape</legend>
+        <div class="choices">
+          <label><input type="radio" name="shape" value="landscape"><i class="wide"></i>Landscape</label>
+          <label><input type="radio" name="shape" value="portrait" checked><i class="tall"></i>Portrait</label>
+        </div>
+      </fieldset>
+      <label class="field">Resolution
+        <select id="resolution">
+          <option value="720" selected>720p, fastest</option>
+          <option value="1080">1080p, Full HD</option>
+          <option value="1440">1440p, QHD</option>
+          <option value="2160">2160p, 4K</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="field">
+      <label for="voice">Voice</label>
+      <div class="with-button">
+        <select id="voice"></select>
+        <button type="button" id="voice-button">Listen</button>
+      </div>
+    </div>
+
+    <fieldset class="field">
+      <legend>AI model</legend>
+      <div class="choices four">
+        <label><input type="radio" name="provider" value="claude" checked>Claude</label>
+        <label><input type="radio" name="provider" value="codex">Codex</label>
+        <label><input type="radio" name="provider" value="local">Local</label>
+        <label><input type="radio" name="provider" value="online">Free online</label>
+      </div>
+      <div class="with-button" id="online" hidden>
+        <select id="service" aria-label="Free service"></select>
+        <input type="password" id="key" placeholder="Paste key" title="Forgotten when you quit" aria-label="Key" autocomplete="off">
+        <button type="button" id="get-key">Get a key</button>
+      </div>
+      <div class="with-button">
+        <select id="model" aria-label="Model"></select>
+        <button type="button" id="refresh">Refresh</button>
+      </div>
+      <p id="model-hint" hidden></p>
+    </fieldset>
+
+    <button type="button" class="action" id="write">Write script</button>
+  </form>
+
+  <section id="stage">
+    <nav role="tablist">
+      <button role="tab" id="tab-video" aria-selected="true" aria-controls="video-panel">Video</button>
+      <button role="tab" id="tab-script" aria-selected="false" aria-controls="script-panel">Script</button>
+      <span id="size"></span>
+    </nav>
+    <div id="video-panel" role="tabpanel" aria-labelledby="tab-video">
+      <div id="board">
+        <svg viewBox="-100 -100 200 200" aria-hidden="true">
+          <path class="axis" d="M-80 62H80M0 -78V72"/>
+          <path class="curve" d="M-66 -66Q0 190 66 -66"/>
+          <circle r="6"><animateMotion dur="5s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.5;1" keySplines=".45 0 .55 1;.45 0 .55 1" keyPoints="0.12;0.88;0.12" path="M-66 -66Q0 190 66 -66"/></circle>
+        </svg>
+      </div>
+      <video id="video" controls playsinline hidden></video>
+    </div>
+    <div id="script-panel" role="tabpanel" aria-labelledby="tab-script" hidden>
+      <textarea id="script" spellcheck="false" autocapitalize="off" autocorrect="off" aria-label="Script" placeholder="Your script appears here. You can edit it before you render."></textarea>
+    </div>
+    <div id="bar">
+      <p id="status" role="status">Type a topic, then write the script.</p>
+      <button id="stop" hidden>Stop</button>
+      <button id="save" hidden>Save a copy</button>
+      <button class="action" id="render" disabled>Render video</button>
+    </div>
+  </section>
+</main>
+
+<footer aria-label="AI usage">
+  <div id="meter" aria-hidden="true"><i class="new"></i><i class="cached"></i><i class="output"></i></div>
+  <dl>
+    <div><dt class="new">New input</dt><dd id="u-new">0</dd></div>
+    <div><dt class="cached">From cache</dt><dd id="u-cached">0</dd></div>
+    <div><dt class="output">Output</dt><dd id="u-output">0</dd></div>
+    <div><dt>Tokens, this video</dt><dd id="u-total">0</dd></div>
+    <div><dt>Tokens, since opening</dt><dd id="u-session">0</dd></div>
+    <div><dt>At API prices</dt><dd id="u-cost">None yet</dd></div>
+    <div><dt>AI repairs</dt><dd id="u-repairs">0</dd></div>
+    <div><dt>Written by</dt><dd id="u-model">None yet</dd></div>
+  </dl>
+</footer>
+
+<dialog id="about">
+  <img src="icon.png" alt="">
+  <h2>Lesson Video Maker</h2>
+  <p class="brand">AN NRVL Product</p>
+  <p>Created by NRVL in NRVL Labs.</p>
+  <p class="small">Version <span class="version"></span>. Animation by ManimGL. Voices by the OmniVoice model, whose licence allows non-commercial use only.</p>
+  <p class="small">Built with Higgs Materials licensed from Boson AI USA, Inc., Copyright Boson AI USA, Inc., All Rights Reserved and Meta Llama 3 licensed under the Meta Llama 3 Community License, Copyright Meta Platforms, Inc., All Right Reserved.</p>
+  <form method="dialog"><button class="action">Close</button></form>
+</dialog>
+
+<dialog id="my-voice">
+  <h2>Use your own voice</h2>
+  <p>Read any text aloud for 8 to 15 seconds, without long pauses.</p>
+  <div class="with-button">
+    <button id="record">Record</button>
+    <button id="pick">Choose a file</button>
+    <span id="sample">No sample yet</span>
+  </div>
+  <label class="field">Exact words you said
+    <textarea id="words" rows="3"></textarea>
+  </label>
+  <label class="tick"><input type="checkbox" id="permission">I have permission to use this voice</label>
+  <p id="voice-problem" role="alert"></p>
+  <div class="ends">
+    <button id="voice-cancel">Cancel</button>
+    <button class="action" id="voice-use">Use this voice</button>
+  </div>
+</dialog>
+<audio id="listen"></audio>
+<script src="app.js"></script>
+</body>
+</html>

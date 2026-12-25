@@ -1,0 +1,72 @@
+# Lesson Video Maker
+
+AN NRVL Product. Created by NRVL in NRVL Labs.
+
+Type a topic and get a short ManimGL video, narrated from start to finish. Voice and rendering run on this Mac. Only the script request goes out, to the AI model you choose.
+
+## Install
+
+1. Build the app (see [Build](#build)), then open `dist/Lesson Video Maker <version>.dmg`.
+2. Drag the app into Applications, then open it.
+
+It needs a Mac with Apple silicon and macOS 15 or later. Python, ManimGL, LaTeX, FFmpeg and the voice model are inside.
+
+The app is not signed with an Apple Developer ID. On another Mac, macOS blocks it the first time: go to System Settings, Privacy & Security, and click Open Anyway.
+
+## Use
+
+1. Type a topic. Choose the length, shape, resolution, voice and AI model.
+2. Click **Write script**. This makes one AI call. Edit the script if you like.
+3. Click **Render video**. The video is saved in `Movies/Lesson Video Maker`.
+
+**Stop** ends the current job. With a local or online model, it takes effect once the model answers. Closing the window stops everything at once.
+
+## AI models
+
+| Choice | Needs |
+| --- | --- |
+| Claude | The `claude` command, signed in. Settings such as a gateway in `~/.claude/settings.json` are skipped. |
+| Codex | The ChatGPT app or the `codex` command, signed in |
+| Local | Ollama or LM Studio, running with a model |
+| Free online | A free key from OpenRouter, Groq, Google Gemini, Mistral or Cerebras. The app keeps keys only until you quit. |
+
+OpenRouter shows only its free models. The other services limit your whole account, so they stay free only while it has no billing set up. Free services may store or train on what you send.
+
+The bar at the bottom shows the tokens each model reports. "At API prices" is Claude's own estimate, not a bill.
+
+## Voices
+
+The Mate, The Storyteller and The Neighbor are included. **My voice** uses 8 to 15 seconds of your speech, recorded in the app or from a file.
+
+Voices come from the OmniVoice model, run directly by `voice.py`.
+
+**Licence:** the model's weights are CC-BY-NC, so narration is for non-commercial use only.
+
+## Good to know
+
+- Check the maths before you share a video. AI models make mistakes.
+- Rendering an unchanged script with the same voice makes no AI calls and no new audio.
+- If rendering fails, the AI gets at most two tries to fix the script. Voice problems never trigger a retry.
+- Scripts are checked before they run: no imports, files, network, `eval`/`exec` or hidden attributes. This lowers the risk but is not a full sandbox, so read any script you did not generate yourself.
+- Your voice sample and the narration cache are in `~/Library/Application Support/Lesson Video Maker`. Delete either while the app is closed.
+- If something goes wrong, look in `~/Library/Logs/Lesson Video Maker.log`.
+
+## Build
+
+Needs uv, TeX Live and Xcode's command line tools on this Mac.
+
+```bash
+./build.sh
+```
+
+`VERSION` started at 0.1.0. Each build adds 0.0.1 if a DMG with the current version already exists. The slow parts are kept in `build/`.
+
+## Test
+
+```bash
+build/python/bin/python3.12 test_app.py
+```
+
+## Licence
+
+The code in this repository is under the [MIT licence](LICENSE). The app it builds also includes work under other licences, listed in [NOTICE.txt](assets/NOTICE.txt). The OmniVoice model weights are for non-commercial use only.

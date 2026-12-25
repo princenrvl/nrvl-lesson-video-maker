@@ -1,0 +1,13 @@
+.DS_Store
+.claude/
+__pycache__/
+*.log
+# Made by build.sh
+build/
+dist/
+# Personal files and generated media
+audio_cache/
+recordings/
+videos/
+*.mp4
+neural_network.py
